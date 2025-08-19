@@ -1,89 +1,43 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
+import type React from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
-  Mail,
-  MessageSquare,
-  Send,
-  Github,
-  Twitter,
-  Linkedin,
-  MapPin,
-  Clock,
-  Phone,
-  Zap,
-  Users,
-  Code2,
-  Globe,
-} from "lucide-react"
-import Link from "next/link"
-
-const contactMethods = [
-  {
-    icon: Mail,
-    title: "Email Us",
-    description: "Get in touch via email",
-    value: "hello@devlogix.dev",
-    action: "mailto:hello@devlogix.dev",
-  },
-  {
-    icon: Phone,
-    title: "Quick Call",
-    description: "Schedule a consultation",
-    value: "+1 (555) 123-4567",
-    action: "tel:+15551234567",
-  },
-  {
-    icon: MapPin,
-    title: "Location",
-    description: "Remote-first team",
-    value: "Global",
-    action: "#",
-  },
-  {
-    icon: Clock,
-    title: "Response Time",
-    description: "We typically respond within",
-    value: "24-48 hours",
-    action: "#",
-  },
-]
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { MessageSquare, Send, Github, Twitter, Linkedin } from "lucide-react";
+import Link from "next/link";
 
 const socialLinks = [
-  { icon: Github, label: "GitHub", href: "#", color: "hover:text-gray-400" },
-  { icon: Twitter, label: "Twitter", href: "#", color: "hover:text-blue-400" },
-  { icon: Linkedin, label: "LinkedIn", href: "#", color: "hover:text-blue-600" },
-]
+  {
+    icon: Github,
+    label: "GitHub",
+    href: "https://github.com/RehmanWaraich07",
+    color: "hover:text-gray-400",
+  },
+  {
+    icon: Twitter,
+    label: "Twitter",
+    href: "https://x.com/misbahwaraich",
+    color: "hover:text-blue-400",
+  },
+  {
+    icon: Linkedin,
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/m-rehman-waraich-06484935b/",
+    color: "hover:text-blue-600",
+  },
+];
 
-const services = [
-  {
-    icon: Code2,
-    title: "Technical Writing",
-    description: "Guest articles and technical documentation",
-  },
-  {
-    icon: Users,
-    title: "Mentorship",
-    description: "One-on-one guidance for developers",
-  },
-  {
-    icon: Globe,
-    title: "Speaking",
-    description: "Conference talks and workshops",
-  },
-  {
-    icon: Zap,
-    title: "Consulting",
-    description: "Full stack architecture consulting",
-  },
-]
+// removed services per request
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -92,28 +46,55 @@ export default function ContactPage() {
     subject: "",
     message: "",
     type: "general",
-  })
+  });
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    e.preventDefault();
+    setIsSubmitting(true);
+    setFeedback(null);
+    setError(null);
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-    console.log("Form submitted:", formData)
-    setFormData({ name: "", email: "", subject: "", message: "", type: "general" })
-    setIsSubmitting(false)
-  }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || "Failed to send message");
+      }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      setFeedback("Thanks! Your message has been sent.");
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+        type: "general",
+      });
+    } catch (err: any) {
+      setError(err?.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
-    }))
-  }
+    }));
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
@@ -130,32 +111,13 @@ export default function ContactPage() {
               <span className="gradient-text block">Amazing Together</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Have a question, collaboration idea, or just want to say hello? We'd love to hear from you. Let's start a
-              conversation about full stack development.
+              Have a question, collaboration idea, or just want to say hello?
+              I’d love to hear from you. Let’s start a conversation about full
+              stack development.
             </p>
           </div>
 
-          {/* Contact Methods */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-scale-in">
-            {contactMethods.map((method, index) => (
-              <Card
-                key={index}
-                className="group hover-lift glass-effect border-0 text-center cursor-pointer"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <CardHeader className="pb-4">
-                  <div className="mx-auto w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300">
-                    <method.icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
-                  </div>
-                  <CardTitle className="text-lg group-hover:text-primary transition-colors">{method.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-sm text-muted-foreground">{method.description}</p>
-                  <p className="font-medium">{method.value}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {/* Quick access cards removed per request */}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Contact Form */}
@@ -164,10 +126,11 @@ export default function ContactPage() {
                 <CardHeader>
                   <CardTitle className="text-2xl flex items-center space-x-2">
                     <Send className="h-6 w-6 text-primary" />
-                    <span>Send us a Message</span>
+                    <span>Send me a Message</span>
                   </CardTitle>
                   <CardDescription className="text-base">
-                    Fill out the form below and we'll get back to you as soon as possible.
+                    Fill out the form below and I’ll get back to you as soon as
+                    possible.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -247,7 +210,7 @@ export default function ContactPage() {
                       <Textarea
                         id="message"
                         name="message"
-                        placeholder="Tell us more about your question, project, or how we can help..."
+                        placeholder="Tell me more about your question, project, or how I can help..."
                         rows={6}
                         value={formData.message}
                         onChange={handleChange}
@@ -256,7 +219,12 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    <Button type="submit" className="w-full btn-glow group" size="lg" disabled={isSubmitting}>
+                    <Button
+                      type="submit"
+                      className="w-full btn-glow group"
+                      size="lg"
+                      disabled={isSubmitting}
+                    >
                       {isSubmitting ? (
                         <>
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
@@ -270,6 +238,20 @@ export default function ContactPage() {
                       )}
                     </Button>
                   </form>
+                  {(feedback || error) && (
+                    <div className="pt-4 text-sm">
+                      {feedback && (
+                        <p className="text-green-600 dark:text-green-400">
+                          {feedback}
+                        </p>
+                      )}
+                      {error && (
+                        <p className="text-red-600 dark:text-red-400">
+                          {error}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -277,10 +259,15 @@ export default function ContactPage() {
             {/* Sidebar */}
             <div className="space-y-8">
               {/* Social Links */}
-              <Card className="glass-effect border-0 animate-fade-in" style={{ animationDelay: "0.2s" }}>
+              <Card
+                className="glass-effect border-0 animate-fade-in"
+                style={{ animationDelay: "0.2s" }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl">Connect With Us</CardTitle>
-                  <CardDescription>Follow us for the latest updates and insights</CardDescription>
+                  <CardTitle className="text-xl">Connect With Me</CardTitle>
+                  <CardDescription>
+                    Follow for new posts, tips, and updates
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-col space-y-3">
@@ -292,7 +279,11 @@ export default function ContactPage() {
                         asChild
                         className={`justify-start glass-effect btn-slide ${social.color}`}
                       >
-                        <Link href={social.href} className="flex items-center space-x-3">
+                        <Link
+                          href={social.href}
+                          className="flex items-center space-x-3"
+                          target="_blank"
+                        >
                           <social.icon className="h-4 w-4" />
                           <span>{social.label}</span>
                         </Link>
@@ -301,66 +292,10 @@ export default function ContactPage() {
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Services */}
-              <Card className="glass-effect border-0 animate-fade-in" style={{ animationDelay: "0.4s" }}>
-                <CardHeader>
-                  <CardTitle className="text-xl">How We Can Help</CardTitle>
-                  <CardDescription>Services and collaboration opportunities</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {services.map((service, index) => (
-                      <div
-                        key={index}
-                        className="flex items-start space-x-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <service.icon className="h-4 w-4 text-primary" />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-sm">{service.title}</h4>
-                          <p className="text-xs text-muted-foreground">{service.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* FAQ */}
-              <Card className="glass-effect border-0 animate-fade-in" style={{ animationDelay: "0.6s" }}>
-                <CardHeader>
-                  <CardTitle className="text-xl">Quick Info</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-sm mb-2">Response Time</h4>
-                    <p className="text-xs text-muted-foreground">
-                      We typically respond within 24-48 hours during business days.
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-2">Best Time to Reach</h4>
-                    <p className="text-xs text-muted-foreground">Monday - Friday, 9 AM - 6 PM (EST)</p>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-2">Languages</h4>
-                    <div className="flex flex-wrap gap-1">
-                      <Badge variant="secondary" className="text-xs">
-                        English
-                      </Badge>
-                      <Badge variant="secondary" className="text-xs">
-                        Spanish
-                      </Badge>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

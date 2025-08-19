@@ -91,14 +91,14 @@ export default function BlogContent({ posts, categories }: BlogContentProps) {
           <div className="text-center space-y-6 max-w-4xl mx-auto">
             <div className="space-y-4">
               <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text text-transparent leading-tight">
-                Our Blogs
+                Articles
               </h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-primary/60 mx-auto rounded-full"></div>
             </div>
             <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed font-light">
-              Dive deep into modern development with our comprehensive guides,
-              tutorials, and insights covering the latest in technology and best
-              practices.
+              I share practical, in‑depth guides on modern development — from
+              React and Next.js to backend architecture, performance, and
+              deployment — focused on helping you ship with confidence.
             </p>
             <div className="flex items-center justify-center space-x-8 text-sm text-muted-foreground">
               <div className="flex items-center space-x-2">

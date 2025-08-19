@@ -175,7 +175,7 @@ export default function BlogPostContent({ post }: { post: BlogPost }) {
           >
             <Link href="/blog">
               <ArrowLeft className="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-              Back to Blogs
+              Back to Articles
             </Link>
           </Button>
 
@@ -322,6 +322,14 @@ export default function BlogPostContent({ post }: { post: BlogPost }) {
                         <PortableText value={post.author.bio} />
                       </div>
                     )}
+                    <div className="pt-2">
+                      <Link
+                        href="/contact"
+                        className="text-primary hover:underline underline-offset-4"
+                      >
+                        Have a question or want to collaborate? Let’s talk →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </CardContent>

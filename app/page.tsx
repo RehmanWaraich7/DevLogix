@@ -1,9 +1,19 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import Link from "next/link"
-import Image from "next/image"
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import Image from "next/image";
+import { client } from "@/lib/sanity";
+import { postsQuery } from "@/lib/queries";
+import { urlFor } from "@/lib/sanity";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import {
   ArrowRight,
   Calendar,
@@ -17,79 +27,47 @@ import {
   Users,
   Target,
   BookOpen,
-} from "lucide-react"
+} from "lucide-react";
 
-// Sample blog data
-const featuredPosts = [
-  {
-    id: 1,
-    title: "Building Scalable Full Stack Applications with Next.js and Node.js",
-    description:
-      "Learn how to structure large full stack applications using Next.js frontend with Node.js backend for better maintainability and performance.",
-    category: "Full Stack",
-    tags: ["Next.js", "Node.js", "Architecture"],
-    publishDate: "2024-01-15",
-    readTime: "12 min read",
-    author: "Alex Chen",
-    image: "/placeholder.svg?height=200&width=400",
-  },
-  {
-    id: 2,
-    title: "Complete Guide to Modern Database Design with PostgreSQL",
-    description:
-      "Master database design patterns, optimization techniques, and best practices for building robust data layers in modern applications.",
-    category: "Database",
-    tags: ["PostgreSQL", "Database", "Performance"],
-    publishDate: "2024-01-10",
-    readTime: "15 min read",
-    author: "Sarah Johnson",
-    image: "/placeholder.svg?height=200&width=400",
-  },
-  {
-    id: 3,
-    title: "Advanced TypeScript Patterns for Full Stack Developers",
-    description:
-      "Master advanced TypeScript patterns that will make your full stack code more type-safe and maintainable across frontend and backend.",
-    category: "TypeScript",
-    tags: ["TypeScript", "Full Stack", "Patterns"],
-    publishDate: "2024-01-05",
-    readTime: "10 min read",
-    author: "Mike Rodriguez",
-    image: "/placeholder.svg?height=200&width=400",
-  },
-]
+async function getLatestPosts() {
+  try {
+    const posts = await client.fetch(postsQuery);
+    return Array.isArray(posts) ? posts.slice(0, 3) : [];
+  } catch (error) {
+    console.error("Error fetching latest posts:", error);
+    return [];
+  }
+}
 
 const aboutFeatures = [
   {
     icon: Code2,
     title: "Frontend Excellence",
-    description: "Master React, Next.js, and modern frontend frameworks with practical tutorials and best practices.",
+    description:
+      "Master React, Next.js, and modern frontend frameworks with practical tutorials and best practices.",
   },
   {
     icon: Server,
     title: "Backend Mastery",
-    description: "Learn Node.js, Express, databases, and API design to build robust server-side applications.",
+    description:
+      "Learn Node.js, Express, databases, and API design to build robust server-side applications.",
   },
   {
     icon: Database,
     title: "Database Design",
-    description: "Understand database architecture, optimization, and modern data management techniques.",
+    description:
+      "Understand database architecture, optimization, and modern data management techniques.",
   },
   {
     icon: Globe,
     title: "DevOps & Deployment",
-    description: "Deploy applications with confidence using modern DevOps practices and cloud platforms.",
+    description:
+      "Deploy applications with confidence using modern DevOps practices and cloud platforms.",
   },
-]
+];
 
-const stats = [
-  { number: "50+", label: "In-depth Articles" },
-  { number: "10K+", label: "Developers Helped" },
-  { number: "5+", label: "Years Experience" },
-  { number: "100%", label: "Practical Content" },
-]
-
-export default function HomePage() {
+export default async function HomePage() {
+  const latestPosts = await getLatestPosts();
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
@@ -113,14 +91,17 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-tight">
-                Mastering <span className="gradient-text animate-glow">Full Stack</span>
+                Mastering{" "}
+                <span className="gradient-text animate-glow">Full Stack</span>
                 <br />
                 Development
               </h1>
 
               <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                Your comprehensive resource for modern full stack development. From React frontends to Node.js backends,
-                databases to deployment - we cover it all with practical, hands-on tutorials.
+                I build, break, and share everything I learn about full‑stack
+                development — from React and Next.js to Node.js, databases, and
+                deployment. No fluff. Just practical, real‑world guides that
+                help you ship.
               </p>
             </div>
 
@@ -128,7 +109,11 @@ export default function HomePage() {
               className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-in"
               style={{ animationDelay: "0.3s" }}
             >
-              <Button asChild size="lg" className="text-lg px-8 py-6 btn-modern btn-glow group">
+              <Button
+                asChild
+                size="lg"
+                className="text-lg px-8 py-6 btn-modern btn-glow group"
+              >
                 <Link href="/blog">
                   Explore Articles
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -142,19 +127,6 @@ export default function HomePage() {
               >
                 <Link href="/about">Learn More</Link>
               </Button>
-            </div>
-
-            {/* Stats */}
-            <div
-              className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-16 animate-fade-in"
-              style={{ animationDelay: "0.6s" }}
-            >
-              {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-primary">{stat.number}</div>
-                  <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -177,9 +149,11 @@ export default function HomePage() {
                 <span className="gradient-text block">Learning Companion</span>
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                DevLogix is crafted for developers who want to master the entire stack. From crafting beautiful user
-                interfaces to building robust APIs, managing databases, and deploying applications - we provide
-                comprehensive, practical guidance for modern full stack development.
+                DevLogix is crafted for developers who want to master the entire
+                stack. From crafting beautiful user interfaces to building
+                robust APIs, managing databases, and deploying applications - we
+                provide comprehensive, practical guidance for modern full stack
+                development.
               </p>
             </div>
 
@@ -200,7 +174,9 @@ export default function HomePage() {
                     <CardTitle className="text-lg group-hover:text-primary transition-colors">
                       {feature.title}
                     </CardTitle>
-                    <CardDescription className="text-sm leading-relaxed">{feature.description}</CardDescription>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {feature.description}
+                    </CardDescription>
                   </CardContent>
                 </Card>
               ))}
@@ -214,19 +190,28 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold">Our Mission</h3>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  We believe in learning by doing. Every tutorial, guide, and article is built from real-world
-                  experience, tested in production environments, and designed to help you build better applications.
-                  Whether you're starting your full stack journey or looking to level up your skills, DevLogix provides
-                  the practical knowledge you need.
+                  We believe in learning by doing. Every tutorial, guide, and
+                  article is built from real-world experience, tested in
+                  production environments, and designed to help you build better
+                  applications. Whether you're starting your full stack journey
+                  or looking to level up your skills, DevLogix provides the
+                  practical knowledge you need.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-4">
-                  {["React", "Next.js", "Node.js", "TypeScript", "PostgreSQL", "MongoDB", "Docker", "AWS"].map(
-                    (tech) => (
-                      <Badge key={tech} variant="secondary" className="px-3 py-1">
-                        {tech}
-                      </Badge>
-                    ),
-                  )}
+                  {[
+                    "React",
+                    "Next.js",
+                    "Node.js",
+                    "TypeScript",
+                    "PostgreSQL",
+                    "MongoDB",
+                    "Docker",
+                    "AWS",
+                  ].map((tech) => (
+                    <Badge key={tech} variant="secondary" className="px-3 py-1">
+                      {tech}
+                    </Badge>
+                  ))}
                 </div>
               </div>
             </div>
@@ -239,22 +224,29 @@ export default function HomePage() {
         <div className="container px-4">
           <div className="space-y-12">
             <div className="text-center space-y-4 animate-fade-in">
-              <h2 className="text-3xl md:text-4xl font-bold">Latest Insights</h2>
+              <h2 className="text-3xl md:text-4xl font-bold">
+                Latest Insights
+              </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Stay updated with the latest trends and best practices in full stack development
+                Stay updated with the latest trends and best practices in full
+                stack development
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredPosts.map((post, index) => (
+              {latestPosts.map((post: any, index: number) => (
                 <Card
-                  key={post.id}
+                  key={post._id}
                   className="group hover-lift glass-effect border-0 animate-scale-in"
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <div className="aspect-video relative overflow-hidden rounded-t-lg">
                     <Image
-                      src={post.image || "/placeholder.svg"}
+                      src={
+                        post?.mainImage
+                          ? urlFor(post.mainImage).width(800).height(450).url()
+                          : "/placeholder.svg"
+                      }
                       alt={post.title}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -265,35 +257,52 @@ export default function HomePage() {
                     <div className="flex items-center justify-between text-sm text-muted-foreground">
                       <div className="flex items-center space-x-2">
                         <Calendar className="h-4 w-4" />
-                        <span>{new Date(post.publishDate).toLocaleDateString()}</span>
+                        <span>
+                          {post.publishedAt
+                            ? new Date(post.publishedAt).toLocaleDateString()
+                            : ""}
+                        </span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Clock className="h-4 w-4" />
-                        <span>{post.readTime}</span>
+                        <span>
+                          {typeof post.estimatedReadingTime === "number"
+                            ? `${post.estimatedReadingTime} min read`
+                            : ""}
+                        </span>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {post.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-xs">
-                          {tag}
+                      {(post.categories || []).map((cat: any) => (
+                        <Badge
+                          key={cat._id || cat.title}
+                          variant="secondary"
+                          className="text-xs"
+                        >
+                          {cat.title}
                         </Badge>
                       ))}
                     </div>
                     <CardTitle className="group-hover:text-primary transition-colors line-clamp-2">
-                      <Link href={`/blog/${post.id}`}>{post.title}</Link>
+                      <Link href={`/blog/${post._id}`}>{post.title}</Link>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <CardDescription className="text-sm leading-relaxed mb-4 line-clamp-3">
-                      {post.description}
+                      {post.excerpt}
                     </CardDescription>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <User className="h-4 w-4" />
-                        <span>{post.author}</span>
+                        <span>{post.author?.name || ""}</span>
                       </div>
-                      <Button asChild variant="ghost" size="sm" className="group/btn">
-                        <Link href={`/blog/${post.id}`}>
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="group/btn"
+                      >
+                        <Link href={`/blog/${post._id}`}>
                           Read More
                           <ArrowRight className="ml-1 h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
                         </Link>
@@ -302,10 +311,20 @@ export default function HomePage() {
                   </CardContent>
                 </Card>
               ))}
+              {latestPosts.length === 0 && (
+                <div className="col-span-1 md:col-span-2 lg:col-span-3 text-center text-muted-foreground">
+                  No posts found.
+                </div>
+              )}
             </div>
 
             <div className="text-center animate-fade-in">
-              <Button asChild size="lg" variant="outline" className="btn-modern bg-transparent">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="btn-modern bg-transparent"
+              >
                 <Link href="/blog">
                   View All Articles <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
@@ -326,31 +345,24 @@ export default function HomePage() {
                 <Users className="w-4 h-4 mr-2" />
                 Join Our Community
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold">Stay in the Loop</h2>
+              <h2 className="text-3xl md:text-4xl font-bold">
+                Stay in the Loop
+              </h2>
               <p className="text-lg text-muted-foreground">
-                Get the latest full stack development tutorials, insights, and best practices delivered straight to your
-                inbox.
+                Get the latest full stack development tutorials, insights, and
+                best practices delivered straight to your inbox.
               </p>
             </div>
 
-            <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto animate-scale-in">
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                className="flex-1 glass-effect border-primary/20 focus:border-primary"
-                required
-              />
-              <Button type="submit" className="sm:w-auto btn-glow">
-                Subscribe
-              </Button>
-            </form>
+            <NewsletterForm />
 
             <p className="text-sm text-muted-foreground">
-              No spam, unsubscribe at any time. We respect your privacy and deliver quality content.
+              No spam, unsubscribe at any time. We respect your privacy and
+              deliver quality content.
             </p>
           </div>
         </div>
       </section>
     </div>
-  )
+  );
 }
